@@ -5,12 +5,13 @@ import { prisma } from "@/lib/db";
 import { authOptions } from "@/lib/auth";
 import { DashboardClient } from "@/components/dashboard-client";
 import { HeroCard } from "@/components/hero-card";
+import { ImpersonateSelector } from "@/components/impersonate-selector";
 import { getSystemSettings } from "@/lib/settings";
 
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: { category?: string };
+  searchParams: { category?: string; impersonate?: string };
 }) {
   const session = await getServerSession(authOptions);
 
@@ -19,19 +20,31 @@ export default async function DashboardPage({
   }
 
   const settings = await getSystemSettings();
+  const isAdmin = session.user.role === "ADMIN";
+
+  const impersonateId = searchParams.impersonate;
+  let impersonatedUser = null;
+  if (isAdmin && impersonateId) {
+    impersonatedUser = await prisma.user.findUnique({
+      where: { id: impersonateId },
+    });
+  }
+
+  const activeRole = impersonatedUser ? impersonatedUser.role : session.user.role;
+  const activeDept = impersonatedUser ? impersonatedUser.department : session.user.department;
 
   const apps = await prisma.application.findMany({
     where: {
       isActive: true,
       OR:
-        session.user.role === "ADMIN"
+        activeRole === "ADMIN"
           ? undefined
           : [
               { appRoles: { none: {} } },
               {
                 appRoles: {
                   some: {
-                    role: { name: session.user.role },
+                    role: { name: activeRole },
                   },
                 },
               },
@@ -45,7 +58,13 @@ export default async function DashboardPage({
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
   });
 
-  const isAdmin = session.user.role === "ADMIN";
+  const allUsers = isAdmin
+    ? await prisma.user.findMany({
+        where: { isActive: true },
+        select: { id: true, name: true, role: true, email: true },
+        orderBy: { name: "asc" },
+      })
+    : [];
 
   return (
     <main
@@ -61,11 +80,20 @@ export default async function DashboardPage({
         {/* Hero Card */}
         <div className="mb-4">
           <HeroCard
-            userName={session.user.name ?? session.user.email ?? "User"}
-            userRole={session.user.role ?? "USER"}
-            userDepartment={session.user.department ?? null}
+            userName={impersonatedUser ? impersonatedUser.name : (session.user.name ?? session.user.email ?? "User")}
+            userRole={activeRole}
+            userDepartment={activeDept}
+            isImpersonating={!!impersonatedUser}
+            originalAdminName={session.user.name ?? session.user.email ?? "Admin"}
           />
         </div>
+
+        {/* Impersonation Selector for Admin */}
+        {isAdmin && allUsers.length > 0 && (
+          <div className="mb-4">
+            <ImpersonateSelector users={allUsers} />
+          </div>
+        )}
 
         {/* Promo / Info Banner */}
         {isAdmin && (

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
+import { signOut } from "next-auth/react";
 import { getBrandingSettings } from "@/lib/actions";
 
 const HomeIcon = () => (
@@ -173,6 +174,41 @@ export function AdminSidebar() {
               );
             })}
           </nav>
+
+          <div style={{ height: "1px", background: "rgba(255,255,255,0.06)", margin: "12px 0 8px 0" }} />
+
+          <button
+            onClick={() => signOut({ callbackUrl: "/login" })}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              background: "rgba(239, 68, 68, 0.08)",
+              border: "1px solid rgba(239, 68, 68, 0.2)",
+              borderRadius: "10px",
+              padding: "8px 12px",
+              fontSize: "13px",
+              fontWeight: 700,
+              color: "#ef4444",
+              cursor: "pointer",
+              width: "100%",
+              transition: "all 0.2s ease",
+              fontFamily: "inherit",
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLElement).style.background = "rgba(239, 68, 68, 0.15)";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.background = "rgba(239, 68, 68, 0.08)";
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            Keluar / Logout
+          </button>
         </div>
       </details>
 
@@ -227,6 +263,43 @@ export function AdminSidebar() {
             );
           })}
         </nav>
+
+        {/* Logout Button */}
+        <button
+          onClick={() => signOut({ callbackUrl: "/login" })}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
+            background: "rgba(239, 68, 68, 0.08)",
+            border: "1px solid rgba(239, 68, 68, 0.2)",
+            borderRadius: "12px",
+            padding: "10px 16px",
+            fontSize: "14px",
+            fontWeight: 700,
+            color: "#ef4444",
+            cursor: "pointer",
+            width: "100%",
+            transition: "all 0.2s ease",
+            marginBottom: "16px",
+            fontFamily: "inherit",
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.background = "rgba(239, 68, 68, 0.15)";
+            (e.currentTarget as HTMLElement).style.borderColor = "rgba(239, 68, 68, 0.35)";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.background = "rgba(239, 68, 68, 0.08)";
+            (e.currentTarget as HTMLElement).style.borderColor = "rgba(239, 68, 68, 0.2)";
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Keluar / Logout
+        </button>
 
         {/* Footer */}
         <div
