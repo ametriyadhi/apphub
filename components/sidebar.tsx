@@ -91,8 +91,8 @@ export function AdminSidebar() {
 
   return (
     <>
-      {/* Mobile: top bar dropdown */}
-      <details className="fixed left-4 top-4 z-50 lg:hidden">
+      {/* Mobile: bottom right floating dropdown */}
+      <details className="fixed right-6 bottom-6 z-50 lg:hidden">
         <summary
           style={{
             display: "flex",
@@ -121,7 +121,9 @@ export function AdminSidebar() {
 
         <div
           style={{
-            marginTop: "10px",
+            position: "absolute",
+            bottom: "54px",
+            right: 0,
             width: "240px",
             background: "linear-gradient(180deg, #0f172a, #1e293b)",
             border: "1px solid rgba(255,255,255,0.08)",
