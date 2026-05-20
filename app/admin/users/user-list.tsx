@@ -12,12 +12,18 @@ type UserItem = {
   isActive: boolean;
 };
 
+type RoleItem = {
+  id: string;
+  name: string;
+};
+
 type UserListProps = {
   users: UserItem[];
+  roles: RoleItem[];
   currentUserId: string;
 };
 
-export function UserList({ users, currentUserId }: UserListProps) {
+export function UserList({ users, roles, currentUserId }: UserListProps) {
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingUser, setEditingUser] = useState<UserItem | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -190,8 +196,15 @@ export function UserList({ users, currentUserId }: UserListProps) {
                 name="role"
                 className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500 transition-colors text-sm font-semibold text-slate-700"
               >
-                <option value="USER">USER (Akses Dashboard)</option>
-                <option value="ADMIN">ADMIN (Akses Penuh)</option>
+                {roles.map((r) => (
+                  <option key={r.id} value={r.name}>
+                    {r.name === "ADMIN"
+                      ? "ADMIN (Akses Penuh)"
+                      : r.name === "USER"
+                      ? "USER (Akses Dashboard)"
+                      : `${r.name} (Role Kustom)`}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="flex items-center gap-3 pt-6">
@@ -419,8 +432,11 @@ export function UserList({ users, currentUserId }: UserListProps) {
                     defaultValue={editingUser.role}
                     className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-blue-500 transition-colors text-sm font-bold text-slate-700"
                   >
-                    <option value="USER">USER</option>
-                    <option value="ADMIN">ADMIN</option>
+                    {roles.map((r) => (
+                      <option key={r.id} value={r.name}>
+                        {r.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="flex items-center gap-3 pt-6">

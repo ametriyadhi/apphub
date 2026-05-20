@@ -159,6 +159,52 @@ export async function toggleRoleAccess(applicationId: string, roleId: string, al
   revalidatePath("/dashboard");
 }
 
+export async function createRole(name: string, description?: string) {
+  await requireAdmin();
+  const cleanName = name.trim().toUpperCase();
+  if (!cleanName) throw new Error("Nama role tidak boleh kosong");
+
+  // Cegah duplikasi nama role
+  const existing = await prisma.role.findUnique({ where: { name: cleanName } });
+  if (existing) throw new Error("Role dengan nama tersebut sudah terdaftar");
+
+  await prisma.role.create({
+    data: {
+      name: cleanName,
+      description: description?.trim() || null,
+    },
+  });
+
+  revalidatePath("/admin/roles");
+  revalidatePath("/admin/users");
+}
+
+export async function deleteRole(roleId: string) {
+  await requireAdmin();
+  
+  const role = await prisma.role.findUnique({ where: { id: roleId } });
+  if (!role) throw new Error("Role tidak ditemukan");
+
+  // Cegah menghapus role bawaan
+  if (role.name === "ADMIN" || role.name === "USER") {
+    throw new Error("Role bawaan sistem (ADMIN / USER) tidak dapat dihapus");
+  }
+
+  // Setel kembali user yang menggunakan role ini ke 'USER' dan hapus role
+  await prisma.$transaction([
+    prisma.user.updateMany({
+      where: { role: role.name },
+      data: { role: "USER" },
+    }),
+    prisma.role.delete({
+      where: { id: roleId },
+    })
+  ]);
+
+  revalidatePath("/admin/roles");
+  revalidatePath("/admin/users");
+}
+
 export async function createUser(formData: FormData) {
   await requireAdmin();
   const name = String(formData.get("name") || "").trim();

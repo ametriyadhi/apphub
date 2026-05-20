@@ -10,9 +10,14 @@ export default async function UsersPage() {
   if (!session?.user) redirect("/login");
   if (session.user.role !== "ADMIN") redirect("/dashboard");
 
-  const users = await prisma.user.findMany({
-    orderBy: { name: "asc" },
-  });
+  const [users, roles] = await Promise.all([
+    prisma.user.findMany({
+      orderBy: { name: "asc" },
+    }),
+    prisma.role.findMany({
+      orderBy: { name: "asc" },
+    }),
+  ]);
 
   return (
     <main className="flex min-h-screen bg-slate-50">
@@ -24,7 +29,7 @@ export default async function UsersPage() {
             Kelola data karyawan, departemen, role akses admin/user, serta atur aktif/nonaktifnya akun secara terpusat.
           </p>
 
-          <UserList users={users} currentUserId={session.user.id} />
+          <UserList users={users} roles={roles} currentUserId={session.user.id} />
         </div>
       </section>
     </main>
