@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { AppIcon } from "@/components/app-icon";
 import { logClick } from "@/lib/actions";
 
@@ -49,21 +49,19 @@ function getColorHex(twClass: string | null): string {
 export function DashboardClient({
   apps,
   initialCategory = "Semua",
+  categories,
 }: {
   apps: AppItem[];
   initialCategory?: string;
+  categories: string[];
 }) {
   const [q, setQ] = useState("");
   const [category, setCategory] = useState(initialCategory);
 
-  const categories = [
-    "Semua",
-    ...Array.from(
-      new Set(
-        apps.map((a) => a.category?.name).filter(Boolean) as string[]
-      )
-    ),
-  ];
+  // Sync with topbar URL-driven category changes
+  useEffect(() => {
+    setCategory(initialCategory);
+  }, [initialCategory]);
 
   const filtered = useMemo(
     () =>
@@ -100,8 +98,8 @@ export function DashboardClient({
         />
       </div>
 
-      {/* Category pills — horizontal scroll */}
-      <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 mb-6">
+      {/* Category pills — mobile only, topbar handles desktop */}
+      <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 mb-6 md:hidden">
         {categories.map((c) => (
           <button
             key={c}
@@ -140,7 +138,7 @@ export function DashboardClient({
         )}
       </div>
 
-      {/* App Grid */}
+      {/* App Grid — responsive columns */}
       {filtered.length === 0 ? (
         <div
           className="rounded-[20px] p-8 text-center animate-scale-in"
@@ -153,7 +151,7 @@ export function DashboardClient({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-4 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
+        <div className="grid grid-cols-4 gap-3 md:grid-cols-6 md:gap-4 lg:grid-cols-8 xl:grid-cols-10">
           {filtered.map((app, idx) => {
             const colorHex = getColorHex(app.color);
             return (
@@ -201,7 +199,7 @@ export function DashboardClient({
         </div>
       )}
 
-      {/* App List (alternate view — card with description) */}
+      {/* App Detail Cards */}
       {filtered.length > 0 && (
         <div className="mt-8">
           <p className="section-label mb-4">Detail Aplikasi</p>
