@@ -5,7 +5,6 @@ import { prisma } from "@/lib/db";
 import { authOptions } from "@/lib/auth";
 import { DashboardClient } from "@/components/dashboard-client";
 import { HeroCard } from "@/components/hero-card";
-import { BottomNav } from "@/components/bottom-nav";
 import { getSystemSettings } from "@/lib/settings";
 
 export default async function DashboardPage({
@@ -116,8 +115,6 @@ export default async function DashboardPage({
         </footer>
       </div>
 
-      {/* Bottom Navigation */}
-      <BottomNav isAdmin={isAdmin} />
     </main>
   );
 }

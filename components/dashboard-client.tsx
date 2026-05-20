@@ -201,11 +201,11 @@ export function DashboardClient({
         </div>
       )}
 
-      {/* App List (alternate view for desktop — card with description) */}
+      {/* App List (alternate view — card with description) */}
       {filtered.length > 0 && (
-        <div className="mt-8 hidden lg:block">
+        <div className="mt-8">
           <p className="section-label mb-4">Detail Aplikasi</p>
-          <div className="grid gap-4 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((app, idx) => {
               const colorHex = getColorHex(app.color);
               return (
