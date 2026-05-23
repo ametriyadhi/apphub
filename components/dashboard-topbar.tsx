@@ -122,6 +122,15 @@ export function DashboardTopbar({
             ⚙️ Admin
           </a>
         )}
+        <a 
+          href={process.env.NEXT_PUBLIC_SHOWCASE_URL || "https://showcaseapp.ametriyadhi.com"} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="topbar-admin-btn"
+          style={{ background: "rgba(14, 165, 233, 0.1)", color: "#0ea5e9", borderColor: "rgba(14, 165, 233, 0.2)" }}
+        >
+          ✨ Showcase
+        </a>
         {isImpersonating && (
           <a href="/dashboard" className="topbar-reset-btn">
             ✕ Reset
